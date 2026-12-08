@@ -1,0 +1,30 @@
+{
+  "name": "ludo-rooms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Online multiplayer Ludo with 4-letter room codes, voice chat and emoji reactions for 2-6 players.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "ludo",
+    "multiplayer",
+    "socket.io",
+    "webrtc",
+    "game"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <meta name="description" content="Play Ludo online with friends — 4-letter room codes, voice chat, emoji reactions, 2 to 6 players." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>🎲 Ludo Rooms</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════ HOME ═══════════════════════ -->
+<section id="screen-home" class="screen active">
+  <div class="home-card">
+    <div class="brand">
+      <span class="brand-dice" aria-hidden="true">🎲</span>
+      <h1>Ludo Rooms</h1>
+    </div>
+    <p class="tagline">Play Ludo with friends in the same room.<br />Voice chat · emoji · 2–6 players.</p>
+
+    <label class="field" for="name-input">
+      <span>Your name</span>
+      <input id="name-input" type="text" maxlength="16" placeholder="e.g. Alex" autocomplete="nickname"
+             autocapitalize="words" enterkeyhint="done" />
+    </label>
+
+    <button id="btn-create" class="btn primary block" type="button">Create Room</button>
+
+    <div class="or"><span>or join with a code</span></div>
+
+    <div class="join-row">
+      <input id="code-input" class="code-input" type="text" maxlength="4" placeholder="CODE"
+             autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="latin"
+             aria-label="Room code" enterkeyhint="go" />
+      <button id="btn-join" class="btn" type="button">Join</button>
+    </div>
+
+    <p id="home-error" class="error" role="alert"></p>
+    <p class="hint">Share the code with friends — no account, no download.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════ LOBBY ═══════════════════════ -->
+<section id="screen-lobby" class="screen">
+  <div class="lobby-card">
+    <header class="lobby-head">
+      <p class="eyebrow">Room code</p>
+      <div class="code-line">
+        <div id="lobby-code" class="room-code">----</div>
+        <button id="btn-copy" class="btn ghost small" type="button">Copy</button>
+      </div>
+      <a id="btn-whatsapp" class="btn whatsapp block" target="_blank" rel="noopener noreferrer"
+         href="https://wa.me/">📲 Invite friends on WhatsApp</a>
+    </header>
+
+    <div class="lobby-body">
+      <h2 class="section-title">Players <span id="lobby-count" class="count-pill">1/6</span></h2>
+      <ul id="player-list" class="player-list"></ul>
+      <p id="lobby-hint" class="hint">Waiting for friends to join…</p>
+    </div>
+
+    <footer class="lobby-foot">
+      <div class="foot-row">
+        <button id="btn-mic-lobby" class="btn ghost icon-btn" type="button" aria-pressed="false"
+                title="Toggle microphone">🎤</button>
+        <button id="btn-rules-lobby" class="btn ghost icon-btn" type="button" title="Rules">ℹ️</button>
+        <button id="btn-leave-lobby" class="btn ghost icon-btn danger" type="button" title="Leave room">🚪</button>
+      </div>
+      <button id="btn-start" class="btn primary block" type="button" disabled>▶ Start Game</button>
+    </footer>
+  </div>
+</section>
+
+<!-- ═══════════════════════ GAME ═══════════════════════ -->
+<section id="screen-game" class="screen">
+  <div class="game-wrap">
+    <div id="player-chips" class="chips" aria-label="Players"></div>
+
+    <div class="board-area">
+      <div id="board-host" class="board-host"></div>
+    </div>
+
+    <div class="controls">
+      <div id="turn-line" class="turn-line" aria-live="polite">Waiting…</div>
+      <button id="dice" class="dice" type="button" aria-label="Roll dice">🎲</button>
+      <div id="emoji-bar" class="emoji-bar" aria-label="Reactions"></div>
+      <div class="ctrl-row">
+        <button id="btn-mic" class="btn ghost icon-btn" type="button" aria-pressed="false" title="Microphone">🎤</button>
+        <button id="btn-sound" class="btn ghost icon-btn" type="button" aria-pressed="true" title="Sound">🔊</button>
+        <button id="btn-rules" class="btn ghost icon-btn" type="button" title="Rules">ℹ️</button>
+        <button id="btn-exit" class="btn ghost icon-btn danger" type="button" title="Leave game">🚪</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- overlays -->
+<div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+<div id="toast-layer" class="toast-layer" aria-live="polite"></div>
+<div id="conn-banner" class="conn-banner hidden">Connection lost — reconnecting…</div>
+
+<!-- ═══════════════════════ RULES MODAL ═══════════════════════ -->
+<div id="modal-rules" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+  <div class="modal-card">
+    <h2 id="rules-title">How to play</h2>
+    <ul class="rules-list">
+      <li>Roll a <strong>6</strong> to bring a pawn out of your yard onto your start cell.</li>
+      <li>A <strong>6</strong> gives you an extra roll — but <strong>three 6s in a row</strong> forfeits your turn.</li>
+      <li>Land on an opponent's pawn to <strong>send it home</strong> to their yard.</li>
+      <li><strong>Star cells are safe</strong> — nothing can be captured there.</li>
+      <li><strong>Two or more pawns of the same colour</strong> on one cell form a block: other colours cannot pass or land there. Your own stacks never block you.</li>
+      <li>You need the <strong>exact roll</strong> to reach the centre (finish).</li>
+      <li>No legal move? Your turn passes — but a 6 still gives the extra roll.</li>
+      <li>Only a 6 gives an extra turn; a capture does not.</li>
+      <li>First player with <strong>all 4 pawns home</strong> wins.</li>
+      <li>⏱️ 30s to roll, 20s to pick a pawn — the server plays for you if you're away.</li>
+    </ul>
+    <div class="modal-actions">
+      <button id="btn-rules-close" class="btn primary" type="button">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ GAME OVER MODAL ═══════════════════════ -->
+<div id="modal-over" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="over-title">
+  <div class="modal-card">
+    <div id="over-emoji" class="over-emoji" aria-hidden="true">🏆</div>
+    <h2 id="over-title">Game over</h2>
+    <ol id="standings" class="standings"></ol>
+    <div class="modal-actions">
+      <button id="btn-again" class="btn primary hidden" type="button">Play again</button>
+      <button id="btn-leave-over" class="btn ghost" type="button">Leave</button>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="padding:24px;color:#fff;font-family:sans-serif">Ludo Rooms needs JavaScript enabled.</p></noscript>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/game.js"></script>
+<script src="/client.js"></script>
+</body>
+</html>
