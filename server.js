@@ -19,6 +19,8 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ234567'; // no I, O, 0, 1
 const NAME_MAX = 16;
 const DISCONNECT_TURN_MS = 8000;
 const TURN_TICK_MS = 500;
+const EMPTY_ROOM_TTL_MS = 2 * 60 * 1000; // grace period for reconnects
+const SWEEP_TICK_MS = 10000;
 
 const ALLOWED_EMOJI = new Set(['😂', '🎉', '👏', '😡', '😱', '👍', '💤', '🔥', '🎲', '❤️', '😅', '🏆']);
 
@@ -463,6 +465,25 @@ setInterval(() => {
     broadcast(room);
   }
 }, TURN_TICK_MS).unref();
+
+/* -------------------------------------------------------------------------- */
+/* room sweeper: drop rooms nobody is connected to any more                   */
+/* -------------------------------------------------------------------------- */
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms) {
+    if (room.seats.some((s) => s.connected)) {
+      room.emptySince = null;
+      continue;
+    }
+    if (!room.emptySince) {
+      room.emptySince = now;
+    } else if (now - room.emptySince > EMPTY_ROOM_TTL_MS) {
+      rooms.delete(code);
+    }
+  }
+}, SWEEP_TICK_MS).unref();
 
 /* -------------------------------------------------------------------------- */
 /* boot                                                                       */
